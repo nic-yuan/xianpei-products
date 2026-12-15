@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鲜配参谋 · 配送商经营驾驶舱</title>
+<style>
+  :root{
+    --bg:#fbf9f4; --card:#fffdf9; --text:#1a1714; --muted:#5c554c; --sub:#8c8478;
+    --line:#e3dccf; --brand:#9a3412; --brand2:#1d6b4a; --warn:#92600a; --warnbg:#fbf3e2;
+    --good:#2f6b3f; --bad:#a33a2a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;font-size:14px}
+  a{color:var(--brand);text-decoration:none}
+  header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 22px;gap:14px;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:17px;letter-spacing:.5px;color:var(--brand)}
+  .brand small{font-weight:400;font-size:11px;color:var(--sub);margin-left:6px;letter-spacing:0}
+  nav{display:flex;gap:4px;flex-wrap:wrap}
+  nav a{padding:7px 12px;border-radius:6px;color:var(--muted);font-size:13px;cursor:pointer;border:1px solid transparent}
+  nav a.on{background:var(--brand);color:#fff}
+  nav a:hover{background:#f5efe5}
+  nav a.on:hover{background:var(--brand)}
+  .wrap{max-width:1240px;margin:0 auto;padding:16px 22px 60px}
+  .banner{background:#f6f1e8;border:1px solid var(--line);color:var(--muted);font-size:12px;padding:8px 12px;border-radius:6px;margin-bottom:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .kpi .k{font-size:12px;color:var(--sub)}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:2px}
+  .kpi .s{font-size:12px;color:var(--sub);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px}
+  h2{font-size:15px;margin:0 0 10px;font-weight:700}
+  h3{font-size:14px;margin:12px 0 8px;font-weight:600}
+  .muted{color:var(--sub);font-size:12px}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:12px 4px 0;border-bottom:1px solid var(--line)}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:pointer}
+  .bar{width:70%;background:#d9c9b6;border-radius:3px 3px 0 0;min-height:2px;transition:background .15s}
+  .bar-wrap:hover .bar{background:var(--brand)}
+  .bar-wrap.on .bar{background:var(--brand)}
+  .bar-lbl{font-size:11px;color:var(--sub);margin-top:4px}
+  .bar-val{font-size:11px;color:var(--muted);margin-bottom:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tr.click{cursor:pointer}
+  tr.click:hover{background:#f7f2ea}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+  .tag.warn{background:var(--warnbg);border-color:#e8d5ab;color:var(--warn)}
+  .tag.good{background:#eef5ee;border-color:#c9dcc9;color:var(--good)}
+  .tag.bad{background:#fbece8;border-color:#e8c4bb;color:var(--bad)}
+  input,select{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px;color:var(--text)}
+  input:focus,select:focus{outline:2px solid #e6cebf;border-color:var(--brand)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .loading{padding:60px 0;text-align:center;color:var(--sub)}
+  .detail{border-left:3px solid var(--brand);background:#fdfbf7;padding:12px 14px;border-radius:0 6px 6px 0;margin-top:12px;display:none}
+  .detail.show{display:block}
+  .owner-head{background:linear-gradient(135deg,#1d6b4a,#2f7b5a);color:#fff;border-radius:10px;padding:16px 18px;margin-bottom:14px}
+  .owner-head .who{font-size:18px;font-weight:700}
+  .owner-head .sub{font-size:12px;opacity:.85;margin-top:2px}
+  .owner-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:12px}
+  .msg{background:#eaf5ef;border:1px solid #bfe0cd;border-radius:10px;padding:14px 16px;line-height:1.85}
+  .msg b{color:#175a3e}
+  .big{font-size:20px;font-weight:700}
+  .small{font-size:12px;color:var(--sub)}
+  .flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .foot{color:var(--sub);font-size:11px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">鲜配参谋<small>配送商 · 经营驾驶舱</small></div>
+  <nav id="nav">
+    <a data-view="dashboard">经营总览</a>
+    <a data-view="customers">客户</a>
+    <a data-view="skus">商品</a>
+    <a data-view="replenish">补货建议</a>
+    <a data-view="owner">店主视图 →</a>
+  </nav>
+</header>
+<div class="wrap">
+  <div class="banner" id="banner">演示数据：真实订单（门店名已脱敏）。</div>
+  <main id="main"><div class="loading">加载中…</div></main>
+  <div class="foot">鲜配参谋 · 演示版 ｜ 数据来源：2023 年订单底稿（9 个月） ｜ 金额单位：元</div>
+</div>
+<script>
+(async function(){
+'use strict';
+let data;
+try { data = await (await fetch('data.json')).json(); }
+catch(e){ document.getElementById('main').innerHTML = '<div class="loading">数据加载失败：' + e + '</div>'; return; }
+
+const MONTHS = data.meta.months;
+const MTOT = data.meta.month_totals;
+const STORES = data.stores;
+const SM = data.store_month;
+const SD = data.store_day;
+const ITEMS = data.items;
+const DATES = Object.keys(data.day).sort();
+const LATEST = DATES[DATES.length-1];
+let state = { view:'dashboard', month: MONTHS[MONTHS.length-1], store:null };
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const nf = n => (Number(n)||0).toLocaleString('zh-CN',{maximumFractionDigits:0});
+const nf2 = n => (Number(n)||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const addDays = (ds,n)=>{const d=new Date(ds+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10);};
+const wdName = ds => ['周日','周一','周二','周三','周四','周五','周六'][new Date(ds+'T00:00:00').getDay()];
+
+function prevMonth(m){ const i=MONTHS.indexOf(m); return i>0 ? MONTHS[i-1] : null; }
+function storeList(m){ return STORES.filter(s=>(s.months[m]||0)>0).map(s=>({code:s.code, amt:s.months[m]||0})).sort((a,b)=>b.amt-a.amt); }
+function sumDays(code,from,to){ const d=SD[code]||{}; let a=0; for(const k in d){ if(k>=from&&k<=to) a+=d[k]; } return a; }
+function monthSkuTotals(m){
+  const map = new Map();
+  for(const it of ITEMS){ if(!it[0].startsWith(m)) continue; const k=it[2]; let v=map.get(k); if(!v){v={qty:0,amt:0,st:new Set()}; map.set(k,v);} v.qty+=it[3]; v.amt+=it[5]; v.st.add(it[1]); }
+  return Array.from(map.entries()).map(([k,v])=>({sku:k,qty:v.qty,amt:v.amt,stores:v.st.size})).sort((a,b)=>b.amt-a.amt);
+}
+function storeSkuTotals(code,m){
+  const map=new Map();
+  for(const it of ITEMS){ if(it[1]!==code || !it[0].startsWith(m)) continue; const k=it[2]; let v=map.get(k); if(!v){v={qty:0,amt:0}; map.set(k,v);} v.qty+=it[3]; v.amt+=it[5]; }
+  return Array.from(map.entries()).map(([k,v])=>({sku:k,...v})).sort((a,b)=>b.amt-a.amt);
+}
+function skuStores(m,sku){
+  const map=new Map();
+  for(const it of ITEMS){ if(!it[0].startsWith(m) || it[2]!==sku) continue; let v=map.get(it[1]); if(!v){v={qty:0,amt:0}; map.set(it[1],v);} v.qty+=it[3]; v.amt+=it[5]; }
+  return Array.from(map.entries()).map(([code,v])=>({code,...v})).sort((a,b)=>b.amt-a.amt);
+}
+function monthOptions(sel){
+  return MONTHS.map(m=>`<option value="${m}"${m===sel?' selected':''}>${m}</option>`).join('');
+}
+function statusOf(code,m){
+  const last7 = sumDays(code, addDays(LATEST,-6), LATEST);
+  const prev7 = sumDays(code, addDays(LATEST,-13), addDays(LATEST,-7));
+  if(prev7>0 && last7 < prev7*0.7) return {label:'下滑预警', cls:'bad'};
+  if(prev7>0 && last7 > prev7*1.3) return {label:'增长', cls:'good'};
+  return {label:'正常', cls:''};
+}
+function barChart(values, labels, active){
+  const max = Math.max(...values,1);
+  return `<div class="bars">` + values.map((v,i)=>{
+    const h = Math.max(2, Math.round(v/max*100));
+    return `<div class="bar-wrap ${labels[i]===active?'on':''}" onclick="setMonth('${labels[i]}')">
+      <div class="bar-val">${nf(v)}</div>
+      <div class="bar" style="height:${h}%"></div>
+      <div class="bar-lbl">${labels[i].slice(5)}</div></div>`;
+  }).join('') + `</div>`;
+}
+window.setMonth = m => { state.month=m; render(); };
+window.goto = (v,store) => { state.view=v; if(store) state.store=store; render(); };
+window.showStore = code => { state.store=code; render(); };
+window.showSku = sku => { state.sku=sku; render(); };
+window.setRepStore = code => { state.rep=code; render(); };
+window.ownerStore = code => { state.store=code; render(); };
+window.filterTable = (id,q) => {
+  q=(q||'').trim().toLowerCase();
+  document.querySelectorAll('#'+id+' tr[data-k]').forEach(tr=>{
+    tr.style.display = !q || tr.getAttribute('data-k').toLowerCase().includes(q) ? '' : 'none';
+  });
+};
+window.calcCost = () => {
+  const rev = Number(document.getElementById('rev').value||0);
+  const cost = state._ownerCost||0;
+  const el = document.getElementById('costOut');
+  if(!rev){ el.textContent = '请输入营业额'; return; }
+  el.textContent = '原料成本率 = ' + nf2(cost) + ' / ' + nf(rev) + ' = ' + (cost/rev*100).toFixed(1) + '%';
+};
+
+function viewDashboard(){
+  const m = state.month, total = MTOT[m]||0, sl = storeList(m);
+  const pm = prevMonth(m), prev = pm ? (MTOT[pm]||0) : 0;
+  const mom = prev ? ((total-prev)/prev*100) : null;
+  const top4 = sl.slice(0,4).reduce((a,s)=>a+s.amt,0);
+  const skus = monthSkuTotals(m).slice(0,10);
+  const pmC = pm ? storeList(pm).length : 0;
+  return `
+  <div class="row"><h2>经营总览</h2>
+    <select onchange="setMonth(this.value)">${monthOptions(m)}</select>
+    <span class="small">${LATEST} 为最新日期</span>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="k">当月销售额</div><div class="v">${nf(total)}</div><div class="s">${mom===null?'':(mom>=0?'↑':'↓')+Math.abs(mom).toFixed(1)+'% 环比'}</div></div>
+    <div class="kpi"><div class="k">当月客户数</div><div class="v">${sl.length}</div><div class="s">上月 ${pmC}</div></div>
+    <div class="kpi"><div class="k">前 4 大客户占比</div><div class="v">${total?(top4/total*100).toFixed(1):0}%</div><div class="s">集中度</div></div>
+    <div class="kpi"><div class="k">在售 SKU</div><div class="v">${monthSkuTotals(m).length}</div><div class="s">当月有成交</div></div>
+  </div>
+  <div class="card"><h2>月度趋势（点击柱子切换月份）</h2>${barChart(MONTHS.map(x=>MTOT[x]||0), MONTHS, m)}</div>
+  <div class="two">
+    <div class="card"><h2>客户榜 · ${m}</h2>
+      <table><thead><tr><th>门店</th><th class="num">当月</th><th class="num">占比</th><th></th></tr></thead><tbody>
+      ${sl.slice(0,10).map(s=>`<tr class="click" onclick="showStore('${s.code}')"><td>${s.code}</td><td class="num">${nf(s.amt)}</td><td class="num">${(s.amt/total*100).toFixed(1)}%</td><td class="small">查看 →</td></tr>`).join('')}
+      </tbody></table>
+      <div class="small" style="margin-top:8px"><a href="#customers" onclick="goto('customers')">查看全部客户与搜索 →</a></div>
+    </div>
+    <div class="card"><h2>商品榜 · ${m}</h2>
+      <table><thead><tr><th>SKU</th><th class="num">金额</th><th class="num">客户数</th></tr></thead><tbody>
+      ${skus.map(k=>`<tr><td>${esc(k.sku)}</td><td class="num">${nf(k.amt)}</td><td class="num">${k.stores}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="small" style="margin-top:8px"><a href="#skus" onclick="goto('skus')">查看全部商品 →</a></div>
+    </div>
+  </div>`;
+}
+
+function viewCustomers(){
+  const m = state.month, total = MTOT[m]||0;
+  const list = storeList(m);
+  let detail = '';
+  if(state.store){
+    const code = state.store;
+    const months = MONTHS.map(x=>SM[code]?.[x]||0);
+    const skus = storeSkuTotals(code,m).slice(0,8);
+    const lines = ITEMS.filter(it=>it[1]===code).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,15);
+    const last7 = sumDays(code, addDays(LATEST,-6), LATEST), prev7 = sumDays(code, addDays(LATEST,-13), addDays(LATEST,-7));
+    detail = `<div class="card">
+      <h2>${code} · 客户详情 <span class="small">（<a href="javascript:void(0)" onclick="goto('customers')">关闭</a>）</span></h2>
+      <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi"><div class="k">当月</div><div class="v">${nf(SM[code]?.[m]||0)}</div></div>
+        <div class="kpi"><div class="k">近 7 日</div><div class="v">${nf(last7)}</div><div class="s">前 7 日 ${nf(prev7)}</div></div>
+        <div class="kpi"><div class="k">当月 SKU</div><div class="v">${storeSkuTotals(code,m).length}</div></div>
+        <div class="kpi"><div class="k">近 7 日变化</div><div class="v">${prev7?((last7-prev7)/prev7*100).toFixed(0)+'%':'—'}</div></div>
+      </div>
+      ${barChart(months, MONTHS, m)}
+      <div class="two">
+        <div><h3>该店 TOP SKU · ${m}</h3>
+          <table><thead><tr><th>SKU</th><th class="num">金额</th><th class="num">数量</th></tr></thead><tbody>
+          ${skus.map(k=>`<tr><td>${esc(k.sku)}</td><td class="num">${nf(k.amt)}</td><td class="num">${nf2(k.qty)}</td></tr>`).join('')}
+          </tbody></table></div>
+        <div><h3>最近订单</h3>
+          <table><thead><tr><th>日期</th><th>SKU</th><th class="num">数量</th><th class="num">金额</th></tr></thead><tbody>
+          ${lines.map(it=>`<tr><td>${it[0]}</td><td>${esc(it[2])}</td><td class="num">${nf2(it[3])}</td><td class="num">${nf(it[5])}</td></tr>`).join('')}
+          </tbody></table></div>
+      </div>
+    </div>`;
+  }
+  return `
+  <div class="row"><h2>客户</h2><select onchange="setMonth(this.value)">${monthOptions(m)}</select>
+    <input id="custSearch" placeholder="搜索门店，如 门店01" oninput="filterTable('custBody',this.value)" style="width:180px">
+    <span class="small">当月 ${list.length} 家</span></div>
+  <div class="card"><table><thead><tr><th>门店</th><th class="num">当月</th><th class="num">占比</th><th>近 7 日状态</th></tr></thead>
+    <tbody id="custBody">
+    ${list.map((s,i)=>{const st=statusOf(s.code,m);return `<tr class="click" data-k="${s.code}" onclick="showStore('${s.code}')">
+      <td>${s.code}</td><td class="num">${nf(s.amt)}</td><td class="num">${(s.amt/total*100).toFixed(1)}%</td>
+      <td><span class="tag ${st.cls}">${st.label}</span></td></tr>`;}).join('')}
+    </tbody></table></div>
+  ${detail}`;
+}
+
+function viewSkus(){
+  const m = state.month; const list = monthSkuTotals(m);
+  let detail='';
+  if(state.sku){
+    const ss = skuStores(m, state.sku);
+    detail = `<div class="card"><h2>「${esc(state.sku)}」· 客户分布（${m}）<span class="small">（<a href="javascript:void(0)" onclick="goto('skus')">关闭</a>）</span></h2>
+      <table><thead><tr><th>门店</th><th class="num">金额</th><th class="num">数量</th></tr></thead><tbody>
+      ${ss.slice(0,30).map(x=>`<tr><td><a href="javascript:void(0)" onclick="showStore('${x.code}')">${x.code}</a></td><td class="num">${nf(x.amt)}</td><td class="num">${nf2(x.qty)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }
+  return `<div class="row"><h2>商品（SKU）</h2><select onchange="setMonth(this.value)">${monthOptions(m)}</select>
+    <input id="skuSearch" placeholder="搜索商品，如 草莓" oninput="filterTable('skuBody',this.value)" style="width:180px">
+    <span class="small">当月 ${list.length} 个 SKU</span></div>
+    <div class="card"><table><thead><tr><th>SKU</th><th class="num">金额</th><th class="num">数量</th><th class="num">客户数</th><th class="num">占比</th></tr></thead>
+    <tbody id="skuBody">${list.map(k=>`<tr class="click" data-k="${esc(k.sku)}" onclick="showSku('${esc(k.sku).replace(/'/g,"\\'")}')">
+      <td>${esc(k.sku)}</td><td class="num">${nf(k.amt)}</td><td class="num">${nf2(k.qty)}</td><td class="num">${k.stores}</td>
+      <td class="num">${(k.amt/(MTOT[m]||1)*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div>
+    ${detail}`;
+}
+
+function viewReplenish(){
+  const m = state.month;
+  const list = storeList(m);
+  const code = state.rep || (list[0]&&list[0].code);
+  state.rep = code;
+  let table='';
+  if(code){
+    const next = addDays(LATEST,1);
+    const from = addDays(LATEST,-27);
+    const wd = new Date(next+'T00:00:00').getDay();
+    const same={}, all={};
+    for(const it of ITEMS){
+      if(it[1]!==code || it[0]<from) continue;
+      const k=it[2];
+      (all[k]=all[k]||[]).push(it[3]);
+      if(new Date(it[0]+'T00:00:00').getDay()===wd) (same[k]=same[k]||[]).push(it[3]);
+    }
+    const keys=Object.keys(all).sort((a,b)=>(same[b]||all[b]).length-(same[a]||all[a]).length);
+    const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+    table = `<table><thead><tr><th>SKU</th><th class="num">建议明日订</th><th class="num">近4周同星期均值</th><th class="num">近4周日均</th><th>依据</th></tr></thead><tbody>
+      ${keys.slice(0,25).map(k=>{
+        const s=same[k]||[], a=all[k]||[]; const sug=avg(s)||avg(a);
+        return `<tr><td>${esc(k)}</td><td class="num"><b>${nf2(sug)}</b></td><td class="num">${nf2(avg(s))}</td><td class="num">${nf2(avg(a))}</td><td class="small">${s.length?`${wdName(next)}均值（${s.length}次）`:'近4周日均（无同星期样本）'}</td></tr>`;
+      }).join('')}
+    </tbody></table>`;
+  }
+  return `<div class="row"><h2>补货建议</h2>
+    <select onchange="setRepStore(this.value)">${list.map(s=>`<option value="${s.code}"${s.code===code?' selected':''}>${s.code}</option>`).join('')}</select>
+    <span class="small">演示规则：建议量 = 近 4 周同星期均值（不足用近 4 周日均）</span></div>
+    <div class="card">${table}</div>
+    <div class="small">说明：v1 为规则建议，不含库存、损耗、促销；接库存/预测后再上线。</div>`;
+}
+
+function viewOwner(){
+  const m = state.month;
+  const list = storeList(m);
+  const code = state.store || (list[0]&&list[0].code) || STORES[0].code;
+  state.store = code;
+  const monthAmt = SM[code]?.[m] || 0;
+  const mll = MONTHS.map(x=>SM[code]?.[x]||0);
+  const days = SD[code]||{};
+  const dayKeys = Object.keys(days).sort();
+  const lastDay = dayKeys[dayKeys.length-1];
+  const lastItems = ITEMS.filter(it=>it[1]===code && it[0]===lastDay);
+  const prev7 = sumDays(code,addDays(lastDay,-7),addDays(lastDay,-1));
+  const skus = storeSkuTotals(code,m).slice(0,6);
+  const allLines = ITEMS.filter(it=>it[1]===code).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,200);
+  state._ownerCost = monthAmt;
+  return `
+  <div class="owner-head">
+    <div class="who">店主参谋 · ${code}</div>
+    <div class="sub">每天一条 · 不用打开系统。演示：可在右上角切换门店。</div>
+  </div>
+  <div class="row">
+    <h2>本月（${m}）采购</h2><select onchange="ownerStore(this.value)">${list.map(s=>`<option value="${s.code}"${s.code===code?' selected':''}>${s.code}</option>`).join('')}</select>
+  </div>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi"><div class="k">本月采购</div><div class="v">${nf(monthAmt)}</div><div class="s">日均 ${nf(monthAmt / Math.max(1,new Set(ITEMS.filter(it=>it[1]===code && it[0].startsWith(m)).map(it=>it[0])).size))}</div></div>
+    <div class="kpi"><div class="k">最近一次下单</div><div class="v">${lastDay||'—'}</div><div class="s">${lastDay?nf(days[lastDay])+' 元':''}</div></div>
+    <div class="kpi"><div class="k">最近 7 天</div><div class="v">${nf(sumDays(code,addDays(lastDay||LATEST,-6),lastDay||LATEST))}</div><div class="s">前 7 天 ${nf(prev7)}</div></div>
+  </div>
+  <div class="card"><h2>你的月度采购</h2>${barChart(mll, MONTHS, m)}</div>
+  <div class="owner-card">
+    <h2>昨天买了什么（${lastDay||'—'}）</h2>
+    ${lastItems.length? `<table><thead><tr><th>品名</th><th class="num">数量</th><th class="num">单价</th><th class="num">金额</th></tr></thead><tbody>
+      ${lastItems.map(it=>`<tr><td>${esc(it[2])}</td><td class="num">${nf2(it[3])}</td><td class="num">${nf2(it[4])}</td><td class="num">${nf2(it[5])}</td></tr>`).join('')}
+      </tbody></table><div class="small" style="margin-top:6px">当天合计 ${nf(lastItems.reduce((a,b)=>a+b[5],0))} 元</div>`
+      : '<div class="small">这一天没有采购记录</div>'}
+  </div>
+  <div class="owner-card">
+    <h2>本月 Top SKU</h2>
+    <table><thead><tr><th>SKU</th><th class="num">金额</th><th class="num">数量</th></tr></thead><tbody>
+      ${skus.map(k=>`<tr><td>${esc(k.sku)}</td><td class="num">${nf(k.amt)}</td><td class="num">${nf2(k.qty)}</td></tr>`).join('')}
+    </tbody></table>
+  </div>
+  <div class="owner-card">
+    <h2>回一个营业额，算你的原料成本率</h2>
+    <div class="flex"><input id="rev" type="number" placeholder="例如 30000" style="width:180px"><button onclick="calcCost()" style="padding:7px 14px;border-radius:6px;border:1px solid #1d6b4a;background:#1d6b4a;color:#fff;cursor:pointer">计算</button>
+      <span id="costOut" class="small"></span></div>
+    <div class="small" style="margin-top:6px">原料成本率 = 本月采购 ÷ 本月营业额（只给参考，不承诺收益）</div>
+  </div>
+  <div class="owner-card">
+    <h2>查我的采购</h2>
+    <input id="mySearch" placeholder="搜索品名，如 草莓" oninput="filterTable('myBody',this.value)" style="width:180px">
+    <table style="margin-top:8px"><thead><tr><th>日期</th><th>品名</th><th class="num">数量</th><th class="num">单价</th><th class="num">金额</th></tr></thead>
+    <tbody id="myBody">${allLines.map(it=>`<tr data-k="${esc(it[2])}"><td>${it[0]}</td><td>${esc(it[2])}</td><td class="num">${nf2(it[3])}</td><td class="num">${nf2(it[4])}</td><td class="num">${nf2(it[5])}</td></tr>`).join('')}</tbody></table>
+    <div class="small" style="margin-top:6px">共 ${ITEMS.filter(it=>it[1]===code).length} 条，显示最近 200 条</div>
+  </div>`;
+}
+
+function render(){
+  $$('#nav a').forEach(a=>a.classList.toggle('on', a.dataset.view===state.view));
+  const m = $('#main');
+  if(state.view==='dashboard') m.innerHTML = viewDashboard();
+  else if(state.view==='customers') m.innerHTML = viewCustomers();
+  else if(state.view==='skus') m.innerHTML = viewSkus();
+  else if(state.view==='replenish') m.innerHTML = viewReplenish();
+  else m.innerHTML = viewOwner();
+}
+
+$$('#nav a').forEach(a=>a.addEventListener('click', e=>{ e.preventDefault(); state.view=a.dataset.view; if(state.view==='owner' && !state.store) state.store=null; render(); }));
+// store param from URL (店主的专属链接)
+const qs = new URLSearchParams(location.search);
+if(qs.get('store')) state.store = qs.get('store');
+if(qs.get('view') === 'owner') state.view = 'owner';
+$('#banner').textContent = `演示数据：2023 年 ${MONTHS.map(x=>x.slice(5)).join('/')} 月（共 ${MONTHS.length} 个月）· 真实订单 · 门店名已脱敏 · 最新日期 ${LATEST}`;
+render();
+})();
+</script>
+</body>
+</html>

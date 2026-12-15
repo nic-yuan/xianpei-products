@@ -1,0 +1,8 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>店主参谋</title>
+<script>
+var p = new URLSearchParams(location.search);
+var store = p.get('store');
+location.replace('app.html?view=owner' + (store ? '&store=' + encodeURIComponent(store) : ''));
+</script>
+</head><body>正在打开店主参谋…</body></html>
